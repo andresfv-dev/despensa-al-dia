@@ -171,7 +171,7 @@ private fun EstadoVacio(hayLotes: Boolean) {
 @Preview(showBackground = true, heightDp = 1000)
 @Composable
 private fun PorVencerScreenPreview() {
-    DespensaaldiaTheme(dynamicColor = false) {
+    DespensaaldiaTheme {
         PorVencerScreen(
             lotes = lotesDeEjemplo,
             hoy = HOY_DE_EJEMPLO,
@@ -184,7 +184,7 @@ private fun PorVencerScreenPreview() {
 @Preview(showBackground = true, name = "Sin lotes (01b)")
 @Composable
 private fun PorVencerScreenVaciaPreview() {
-    DespensaaldiaTheme(dynamicColor = false) {
+    DespensaaldiaTheme {
         PorVencerScreen(
             lotes = emptyList(),
             hoy = HOY_DE_EJEMPLO,

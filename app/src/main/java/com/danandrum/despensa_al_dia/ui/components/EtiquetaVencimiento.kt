@@ -50,7 +50,7 @@ private fun textoPronto(dias: Long): String = when (dias) {
 @Preview(showBackground = true)
 @Composable
 private fun EtiquetaVencimientoPreview() {
-    DespensaaldiaTheme(dynamicColor = false) {
+    DespensaaldiaTheme {
         EtiquetaVencimiento(Vencimiento.Pronto(dias = 2))
     }
 }

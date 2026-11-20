@@ -105,7 +105,7 @@ private fun FotoProvisional(nombre: String) {
 @Preview(showBackground = true)
 @Composable
 private fun LoteCardPreview() {
-    DespensaaldiaTheme(dynamicColor = false) {
+    DespensaaldiaTheme {
         LoteCard(lote = lotesDeEjemplo[1], hoy = HOY_DE_EJEMPLO, onClick = {})
     }
 }
