@@ -4,13 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import com.danandrum.despensa_al_dia.data.HOY_DE_EJEMPLO
+import com.danandrum.despensa_al_dia.data.lotesDeEjemplo
+import com.danandrum.despensa_al_dia.ui.porvencer.PorVencerScreen
 import com.danandrum.despensa_al_dia.ui.theme.DespensaaldiaTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +15,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             DespensaaldiaTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                PorVencerScreen(
+                    lotes = lotesDeEjemplo,
+                    hoy = HOY_DE_EJEMPLO,
+                    onLoteClick = { },      // etapa 3: navegar a Detalle del lote
+                    onRegistrarClick = { }, // etapa 3: navegar a Buscar producto
+                )
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    DespensaaldiaTheme {
-        Greeting("Android")
     }
 }
