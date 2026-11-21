@@ -41,8 +41,8 @@ fun EtiquetaVencimiento(vencimiento: Vencimiento, modifier: Modifier = Modifier)
     }
 }
 
+// Pronto siempre tiene 1 día o más: el día 0 (hoy) ya cuenta como VENCIDO.
 private fun textoPronto(dias: Long): String = when (dias) {
-    0L -> "Vence hoy"
     1L -> "Vence mañana"
     else -> "Vence en $dias días"
 }

@@ -20,7 +20,7 @@ const val DIAS_DE_AVISO = 7L
 fun Lote.vencimiento(hoy: LocalDate, diasAviso: Long = DIAS_DE_AVISO): Vencimiento {
     val dias = ChronoUnit.DAYS.between(hoy, fechaVencimiento)
     return when {
-        dias < 0 -> Vencimiento.Vencido
+        dias <= 0 -> Vencimiento.Vencido
         dias <= diasAviso -> Vencimiento.Pronto(dias)
         else -> Vencimiento.Ok
     }
