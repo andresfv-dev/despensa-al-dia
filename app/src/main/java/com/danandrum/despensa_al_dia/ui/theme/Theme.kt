@@ -1,57 +1,36 @@
 package com.danandrum.despensa_al_dia.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+// Colores del Figma. Va FUERA de la función: se crea una sola vez y la función lo usa.
+private val ColoresDespensa = lightColorScheme(
+    primary = VerdeOliva,
+    onPrimary = Blanco,
+    primaryContainer = VerdeOliva,   // botón "Registrar llegada"
+    onPrimaryContainer = Blanco,     // texto y ícono del botón "Registrar llegada"
+    background = Crema,
+    onBackground = TextoPrincipal,
+    surface = Blanco,
+    onSurface = TextoPrincipal,
+    surfaceVariant = Beige,
+    onSurfaceVariant = TextoSecundario,
+    secondaryContainer = Beige,      //resumen card
+    outlineVariant = Borde,
+    error = Rojo,
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
-)
-
+/**
+ * los deje sin colores dinámicos (los del fondo de pantalla) y sin modo oscuro,
+ * porque el diseño de figma no tiene versión oscura y pues creo que no hay necesidad por ahora.
+ */
 @Composable
 fun DespensaaldiaTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = ColoresDespensa,
         typography = Typography,
         content = content
     )
