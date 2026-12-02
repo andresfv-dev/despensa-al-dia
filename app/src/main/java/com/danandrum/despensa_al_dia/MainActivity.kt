@@ -6,9 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.danandrum.despensa_al_dia.ui.LoteViewModel
-import com.danandrum.despensa_al_dia.ui.porvencer.PorVencerScreen
+import com.danandrum.despensa_al_dia.navigation.DespensaNavHost
 import com.danandrum.despensa_al_dia.ui.theme.DespensaaldiaTheme
 
 class  MainActivity : ComponentActivity() {
@@ -22,14 +20,8 @@ class  MainActivity : ComponentActivity() {
         )
         setContent {
             DespensaaldiaTheme {
-                // viewModel() devuelve el mismo LoteViewModel aunque se gire el celular
-                val loteViewModel: LoteViewModel = viewModel()
-                PorVencerScreen(
-                    lotes = loteViewModel.lotes,
-                    hoy = loteViewModel.hoy,
-                    onLoteClick = { },      // etapa 3: navegar a Detalle del lote
-                    onRegistrarClick = { }, // etapa 3: navegar a Buscar producto
-                )
+                // El NavHost decide qué pantalla mostrar; ver navigation/DespensaNavHost.kt
+                DespensaNavHost()
             }
         }
     }
