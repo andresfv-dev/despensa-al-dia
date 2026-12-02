@@ -21,6 +21,7 @@ import androidx.navigation.navArgument
 import com.danandrum.despensa_al_dia.domain.Lote
 import com.danandrum.despensa_al_dia.ui.LoteViewModel
 import com.danandrum.despensa_al_dia.ui.porvencer.PorVencerScreen
+import com.danandrum.despensa_al_dia.ui.registro.RegistrarLoteScreen
 
 //Las rutas se escriben una sola vez en este object para que startDestination, composable
 // y navigate usen el mismo texto. const val = texto fijo que nunca cambia (en caso de no coincidir, la navegación falla)..
@@ -28,6 +29,7 @@ object Rutas {
     const val POR_VENCER = "porvencer"
     const val ARG_LOTE_ID = "loteId"
     const val DETALLE = "detalle/{loteId}" // patrón registrado
+    const val REGISTRO = "registro"
 
     /** Ruta concreta: detalle(2) -> "detalle/2". */
     fun detalle(loteId: Long) = "detalle/$loteId"
@@ -55,7 +57,49 @@ fun DespensaNavHost() {
                 hoy = loteViewModel.hoy,
                 // La pantalla avisa qué lote se tocó; aquí se decide a dónde ir
                 onLoteClick = { lote -> navController.navigate(Rutas.detalle(lote.id)) }, // cuando se da click en un lote directamente te lleva a "detalle del lote.id"
-                onRegistrarClick = { }, // Guardado fase 6: navegar a Buscar producto
+                // TEMPORAL: va directo a Registrar. En la fase 6 irá primero a Buscar producto.
+                onRegistrarClick = { navController.navigate(Rutas.REGISTRO) },
+            )
+        }
+
+        composable(Rutas.REGISTRO) {
+            // TEMPORAL: producto de ejemplo (la Leche del Figma).
+            // En la fase 6 estos datos llegan desde Buscar producto (Open Food Facts).
+            val nombre = "Leche"
+            val codigo = "7702129006132"
+            val marca = "Colanta"
+            val cantidadEmpaque = "1100 ml"
+            val imagenUrl: String? = null
+
+            // Misma protección que el Detalle: solo se regresa si hay una pantalla debajo.
+            val volver = {
+                if (navController.previousBackStackEntry != null) {
+                    navController.popBackStack()
+                }
+            }
+
+            RegistrarLoteScreen(
+                nombre = nombre,
+                codigo = codigo,
+                marca = marca,
+                cantidadEmpaque = cantidadEmpaque,
+                imagenUrl = imagenUrl,
+                hoy = loteViewModel.hoy,
+                onVolver = { volver() },
+                // La pantalla ya validó la fecha (Regla 1); aquí solo se guarda y se vuelve.
+                // Como el ViewModel es compartido, Por vencer muestra el lote nuevo al volver.
+                onGuardar = { fecha, unidades ->
+                    loteViewModel.registrarLote(
+                        nombre = nombre,
+                        codigo = codigo,
+                        marca = marca,
+                        cantidadEmpaque = cantidadEmpaque,
+                        imagenUrl = imagenUrl,
+                        fechaVencimiento = fecha,
+                        unidades = unidades,
+                    )
+                    volver()
+                },
             )
         }
 

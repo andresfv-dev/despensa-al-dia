@@ -49,7 +49,7 @@ La consulta a la API tiene tres salidas: producto encontrado, no encontrado o si
 
 **Reglas de negocio:**
 
-- **Regla 1:** no se puede registrar un lote con una fecha de vencimiento anterior a hoy. La app muestra: *"La fecha ya pasó. Revisa el empaque."*
+- **Regla 1:** no se puede registrar un lote que vence hoy o antes: la fecha de vencimiento debe ser posterior a hoy. La app muestra: *"Este producto vence hoy o ya venció. Revisa el empaque."*
 - **Regla 2:** un lote vencido no se puede marcar como *Agotado*; solo como *Retirado* o *Devuelto al proveedor*. La app muestra: *"Este producto ya venció; no debería venderse."*
 
 ## 6. Pantallas previstas
@@ -118,3 +118,10 @@ No desarrollaremos durante el curso:
 - **Límites de uso:** la API permite 15 consultas por minuto para productos y 10 para búsquedas. Buscaremos solo al tocar un botón, no con cada letra.
 - **Datos incompletos:** algunas fichas no tienen marca o cantidad. Tendremos que manejar esos campos como opcionales.
 - **Capacidad del dispositivo:** nos comprometemos con las notificaciones. La cámara para escanear códigos queda como mejora opcional si el tiempo alcanza. ¿Es suficiente con las notificaciones?
+
+## 12. Decisiones tomadas
+
+Respuestas a las preguntas de la asesoría de la Fase 4. Consultar antes de empezar la Fase 5.
+
+1. **Un producto que vence hoy no se puede vender.** La Regla 1 rechaza la fecha de hoy y las anteriores (`validarFechaVencimiento` usa `isAfter(hoy)` en `domain/Reglas.kt`).
+2. **`LoteViewModel` compartido entre Por vencer y Detalle del lote.** Seguimos el patrón de la clase de ViewModel: la lista vive en el ViewModel con `mutableStateOf` y `private set`, las pantallas la leen y piden los cambios con funciones (como `toggleFavorite` con `map` y `copy`), y se obtiene con `viewModel()`. El ejemplo de clase usa el ViewModel en una sola pantalla; compartirlo entre dos destinos del NavHost (crearlo afuera del `NavHost`) es decisión nuestra para que un cambio de estado en el detalle se vea al volver a la lista. La profesora no lo ha objetado; debemos poder explicar por qué lo hicimos así.
