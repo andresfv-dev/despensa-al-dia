@@ -24,7 +24,7 @@ interface LoteDao {
 
     // Editar: reemplaza todos los campos del lote buscandolo por id
     @Update
-    suspend fun editar(lote: LoteEntity): Unit
+    suspend fun editar(lote: LoteEntity)
 
     // cambia solo el estado sin tocar las demás columnas
     @Query("UPDATE lotes SET estado = :estado WHERE id = :id")
