@@ -118,6 +118,12 @@ fun BuscarProductoScreen(
             when (estado) {
                 EstadoBusqueda.Inicial -> CajaInfo(titulo = "¿Tienes el empaque a mano?") {
                     TextoCaja("Escribe los números del código de barras para encontrar el producto exacto.")
+                    // No está en el Figma: atajo para productos que se sabe que no están en
+                    // Open Food Facts (pan de panadería, marcas locales), sin tener que buscar antes.
+                    TextoCaja("¿No tiene código de barras, como el pan de panadería?")
+                    TextButton(onClick = onRegistrarManual) {
+                        Text("Registrar producto manualmente", fontWeight = FontWeight.SemiBold)
+                    }
                 }
 
                 EstadoBusqueda.Buscando -> Mensaje(
