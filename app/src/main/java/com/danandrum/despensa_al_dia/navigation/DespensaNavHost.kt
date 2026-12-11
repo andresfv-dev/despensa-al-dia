@@ -1,6 +1,8 @@
 package com.danandrum.despensa_al_dia.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
@@ -58,13 +60,17 @@ fun DespensaNavHost() {
     // un ejemplo practico para entender bien este punto, si yo y tu tenemos dos cuadernos distintos para la misma cosa
     // y anotamos cosas distintas, al final se va a volver un despelote, igual pasa aqui, si tenemos diferentes viewmodel
     // una pantalla haria una cosa y la otra seguiria igual que siempre por que no se enteraria del cambio.
-    val loteViewModel: LoteViewModel = viewModel()
+    // factory: el ViewModel necesita el repositorio, y la Factory sabe cómo crearlo (ver LoteViewModel)
+    val loteViewModel: LoteViewModel = viewModel(factory = LoteViewModel.Factory)
+    // Se escucha la lista de Room. Cada vez que la tabla cambia, `lotes` cambia y Compose redibuja.
+    // WithLifecycle: deja de escuchar cuando la app está en segundo plano (ahorra batería).
+    val lotes by loteViewModel.lotes.collectAsStateWithLifecycle()
 
     NavHost(navController = navController, startDestination = Rutas.POR_VENCER) {
 
         composable(Rutas.POR_VENCER) {
             PorVencerScreen(
-                lotes = loteViewModel.lotes,
+                lotes = lotes,
                 hoy = loteViewModel.hoy,
                 // La pantalla avisa qué lote se tocó
                 onLoteClick = { lote -> navController.navigate(Rutas.detalle(lote.id)) },
@@ -80,14 +86,19 @@ fun DespensaNavHost() {
             val loteId = entry.loteId()
             // Se busca por id y no por posición: si la lista cambia de orden, sigue siendo el mismo lote.
             // find devuelve null si el id no existe (por ejemplo detalle/99) -> "Lote no disponible".
-            val lote = loteViewModel.lotes.find { it.id == loteId }
+            val lote = lotes.find { it.id == loteId }
 
             DetalleLoteScreen(
                 lote = lote,
                 hoy = loteViewModel.hoy,
                 onVolver = { navController.volver() },
                 onEditar = { navController.navigate(Rutas.editar(loteId)) },
-                onGuardarEstado = { _ -> /* Se conecta con Room */ },
+                // Se guarda en Room y se vuelve a Por vencer: si quedó Agotado/Retirado/Devuelto,
+                // ya no aparece en la lista (solo se muestran los DISPONIBLE)
+                onGuardarEstado = { estado ->
+                    loteViewModel.cambiarEstado(loteId, estado)
+                    navController.volver()
+                },
             )
         }
 
@@ -96,13 +107,18 @@ fun DespensaNavHost() {
             arguments = listOf(navArgument(Rutas.ARG_LOTE_ID) { type = NavType.LongType }),
         ) { entry ->
             val loteId = entry.loteId()
-            val lote = loteViewModel.lotes.find { it.id == loteId }
+            val lote = lotes.find { it.id == loteId }
 
             EditarLoteScreen(
                 lote = lote,
                 hoy = loteViewModel.hoy,
                 onVolver = { navController.volver() },
-                onGuardar = { _, _ -> /* Se conecta con Room */ },
+                // La pantalla ya validó la fecha (Regla 1). Se guarda y se vuelve al Detalle,
+                // que muestra los datos nuevos solo porque escucha la misma lista de Room.
+                onGuardar = { fecha, unidades ->
+                    if (lote != null) loteViewModel.editarLote(lote, fecha, unidades)
+                    navController.volver()
+                },
             )
         }
 

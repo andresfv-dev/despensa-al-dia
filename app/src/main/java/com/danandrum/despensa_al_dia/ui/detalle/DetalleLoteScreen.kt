@@ -75,7 +75,7 @@ fun DetalleLoteScreen(
     hoy: LocalDate,
     onVolver: () -> Unit,
     onEditar: () -> Unit,                     // botón "Editar fecha y cantidad"
-    onGuardarEstado: (EstadoLote) -> Unit,    // botón "Guardar estado" (se conecta con Room)
+    onGuardarEstado: (EstadoLote) -> Unit,    // botón "Guardar estado"
 ) {
     // La opción que el tendero marcó. null = todavía no ha elegido.
     // Si el lote ya tenía un estado final (ej. Retirado), aparece marcado.
@@ -126,7 +126,7 @@ fun DetalleLoteScreen(
                     modifier = Modifier.padding(16.dp),                // espacio entre el borde y las filas
                 ) {
                     FilaDato("Vencimiento", lote.fechaVencimiento.format(FORMATO_FECHA_LARGA))
-                    FilaDato("Cantidad", "${lote.unidades} unidades")
+                    FilaDato("Cantidad", if (lote.unidades == 1) "1 unidad" else "${lote.unidades} unidades")
                     FilaDato("Estado actual", textoEstado(lote.estado))
                     FilaDato("Registrado", lote.fechaRegistro.format(FORMATO_FECHA_LARGA))
                 }

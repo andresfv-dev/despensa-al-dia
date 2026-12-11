@@ -52,7 +52,7 @@ fun EditarLoteScreen(
     lote: Lote?,                            // null = el id no existe
     hoy: LocalDate,
     onVolver: () -> Unit,
-    onGuardar: (LocalDate, Int) -> Unit,    // botón "Guardar cambios" (se conecta con Room)
+    onGuardar: (LocalDate, Int) -> Unit,    // botón "Guardar cambios"
 ) {
     // Los campos arrancan con lo que el lote ya tiene. escribirFecha: LocalDate -> "15/11/2026".
     // rememberSaveable(lote?.id): si cambia el lote, los campos se vuelven a llenar.
