@@ -54,6 +54,9 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+    // Retrofit: llamadas a Open Food Facts (converter-gson convierte el JSON en clases de Kotlin)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test) // runTest y Dispatchers.setMain para probar el ViewModel
     androidTestImplementation(platform(libs.androidx.compose.bom))
