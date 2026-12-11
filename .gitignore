@@ -1,15 +1,73 @@
+# ─────────────────────────────────────────────
+# Gradle y compilación (se regeneran solas al compilar)
+# ─────────────────────────────────────────────
+.gradle/
+build/
+.kotlin/
+.externalNativeBuild/
+.cxx/
+/captures
+
+# Archivos de Android Studio que dependen de cada módulo
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
+
+# ─────────────────────────────────────────────
+# Configuración local de cada computador
+# local.properties guarda la ruta del SDK de Android en TU PC
+# (en el de Daniela es distinta). Nunca se sube.
+# ─────────────────────────────────────────────
+local.properties
+
+# ─────────────────────────────────────────────
+# Android Studio (.idea): se suben solo los archivos que comparten
+# los dos integrantes (gradle.xml, misc.xml, vcs.xml, inspecciones…).
+# Estos son personales: cambian cada vez que alguien ejecuta la app.
+# ─────────────────────────────────────────────
+/.idea/caches/
+/.idea/libraries/
+/.idea/shelf/
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/deviceManager.xml
+/.idea/androidTestResultsUserPreferences.xml
+/.idea/appInsightsSettings.xml
+/.idea/studiobot.xml
+/.idea/other.xml
+
+# ─────────────────────────────────────────────
+# Instalables y firmas
+# El APK de la entrega va a Google Drive, no al repositorio.
+# Las llaves de firma (.jks / .keystore) son secretas.
+# ─────────────────────────────────────────────
+*.apk
+*.aab
+*.ap_
+*.jks
+*.keystore
+output-metadata.json
+
+# El .zip del código para el Campus
+*.zip
+
+# ─────────────────────────────────────────────
+# Secretos y credenciales (Open Food Facts no usa clave,
+# pero por si alguna vez se agrega un servicio que sí)
+# ─────────────────────────────────────────────
+.env
+*.env
+secrets.properties
+google-services.json
+
+# Configuración local de herramientas
+.claude/settings.local.json
+
+# ─────────────────────────────────────────────
+# Sistema operativo y registros
+# ─────────────────────────────────────────────
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
+Thumbs.db
+desktop.ini
+*.log

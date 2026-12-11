@@ -28,7 +28,7 @@ fun EtiquetaVencimiento(vencimiento: Vencimiento, modifier: Modifier = Modifier)
     val (texto, fondo, color) = when (vencimiento) {
         Vencimiento.Vencido -> Triple("VENCIDO", VencidoFondo, VencidoTexto)
         is Vencimiento.Pronto -> Triple(textoPronto(vencimiento.dias), ProntoFondo, ProntoTexto)
-        Vencimiento.Ok -> Triple("OK", OkFondo, OkTexto)
+        Vencimiento.Ok -> Triple("AL DÍA", OkFondo, OkTexto)
     }
     Surface(color = fondo, shape = RoundedCornerShape(6.dp), modifier = modifier) {
         Text(
