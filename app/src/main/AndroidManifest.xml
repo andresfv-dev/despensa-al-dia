@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!--¿¿ Para buscar productos en Open Food Facts. Es un permiso "normal":
+    <!-- Para buscar productos en Open Food Facts. Es un permiso "normal":
          Android lo concede al instalar, sin preguntarle al usuario. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
