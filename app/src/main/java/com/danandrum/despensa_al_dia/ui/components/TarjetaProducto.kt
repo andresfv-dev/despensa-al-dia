@@ -56,7 +56,7 @@ fun TarjetaProducto(
                     fontWeight = FontWeight.Bold,
                 )
                 // marca y cantidad son opcionales: listOfNotNull descarta las que vengan en null
-                val detalle = listOfNotNull(marca, cantidadEmpaque).joinToString(" · ")
+                val detalle = listOfNotNull(marca, cantidadEmpaque).joinToString(" - ")
                 if (detalle.isNotEmpty()) {
                     Text(
                         text = detalle,
