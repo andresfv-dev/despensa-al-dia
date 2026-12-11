@@ -1,32 +1,56 @@
 package com.danandrum.despensa_al_dia.ui
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.danandrum.despensa_al_dia.data.HOY_DE_EJEMPLO
-import com.danandrum.despensa_al_dia.data.lotesDeEjemplo
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.danandrum.despensa_al_dia.data.LoteRepository
+import com.danandrum.despensa_al_dia.data.local.DespensaDatabase
+import com.danandrum.despensa_al_dia.domain.EstadoLote
 import com.danandrum.despensa_al_dia.domain.Lote
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /**
- * es la unica fuente de verdad de los lotes. Sobrevive al girar el celular
- * y la comparten Por vencer y Detalle del lote ( de la fase 4).
+ * Es la única fuente de verdad de los lotes para las pantallas. Sobrevive al girar
+ * el celular y la comparten Por vencer, Detalle, Editar y Registro manual.
+ *
+ * Los lotes vienen de Room a través del repositorio: el ViewModel no guarda una
+ * copia propia, solo expone lo que hay en la base de datos.
+ *
+ * `hoy` llega por el constructor para que las pruebas usen una fecha fija;
+ * en la app es la fecha real del celular.
  */
-class LoteViewModel : ViewModel() {
-
-    // private set: las pantallas leen la lista, pero solo el ViewModel la cambia
-    var lotes by mutableStateOf(lotesDeEjemplo)
-        private set
-
-    // fecha fija para que coincida con Figma; con Room pasa a LocalDate.now()
-    val hoy: LocalDate = HOY_DE_EJEMPLO
+class LoteViewModel(
+    private val repository: LoteRepository,
+    val hoy: LocalDate = LocalDate.now(),
+) : ViewModel() {
 
     /**
-     * La pantalla Registrar no puede cambiar `lotes` (private set), así que le pide
-     * al ViewModel que agregue el lote.
-     * recibe datos -> arma lo nuevo -> reemplaza la lista.
+     * Lista "viva" de lotes. Cada vez que Room cambia la tabla, llega una lista nueva
+     * y Compose redibuja las pantallas que la están leyendo.
+     *
+     * stateIn convierte el Flow del repositorio en un StateFlow, que siempre tiene un
+     * valor actual (emptyList mientras Room hace la primera lectura).
+     * WhileSubscribed(5_000): si nadie mira la lista por 5 s, deja de escuchar a Room;
+     * los 5 s evitan reiniciar la consulta al girar el celular.
+     */
+    val lotes: StateFlow<List<Lote>> = repository.observarLotes().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList(),
+    )
+
+    /**
+     * Registro manual (y más adelante el producto encontrado con Retrofit).
      * La Regla 1 (fecha posterior a hoy) la valida la pantalla antes de llamar aquí.
+     *
+     * viewModelScope.launch: guardar en disco es suspend, así que se lanza una corrutina.
+     * Si el usuario sale de la app, el ViewModel la cancela solo.
      */
     fun registrarLote(
         nombre: String,
@@ -38,9 +62,7 @@ class LoteViewModel : ViewModel() {
         unidades: Int,            // cuántas unidades llegaron en este lote
     ) {
         val nuevoLote = Lote(
-            // id más alto + 1; si la lista está vacía, maxOfOrNull da null y se usa 0.
-            // Temporal: con Room el id lo genera la base de datos.
-            id = (lotes.maxOfOrNull { it.id } ?: 0) + 1,
+            id = 0, // Room le asigna el id al insertar (autoGenerate)
             nombre = nombre,
             codigo = codigo,
             marca = marca,
@@ -51,7 +73,33 @@ class LoteViewModel : ViewModel() {
             imagenUrl = imagenUrl,
             // estado no se pasa: Lote ya empieza en DISPONIBLE por defecto
         )
-        // `+` crea una lista nueva con el lote al final; al reasignarla, Compose redibuja Por vencer
-        lotes = lotes + nuevoLote
+        viewModelScope.launch { repository.registrar(nuevoLote) }
+    }
+
+    /** Detalle -> Guardar estado. La Regla 2 ya la aplicó la pantalla (opciones deshabilitadas). */
+    fun cambiarEstado(id: Long, estado: EstadoLote) {
+        viewModelScope.launch { repository.cambiarEstado(id, estado) }
+    }
+
+    /** Editar -> Guardar cambios. Solo cambian fecha y unidades; lo demás se conserva con copy. */
+    fun editarLote(lote: Lote, fechaVencimiento: LocalDate, unidades: Int) {
+        viewModelScope.launch {
+            repository.actualizar(lote.copy(fechaVencimiento = fechaVencimiento, unidades = unidades))
+        }
+    }
+
+    companion object {
+        /**
+         * El ViewModel ahora necesita un repositorio, y Android no sabe crearlo solo
+         * (viewModel() sin más solo sabe usar constructores vacíos). La Factory le dice cómo:
+         * toma la Application -> abre la base de datos -> crea el repositorio -> crea el ViewModel.
+         */
+        val Factory = viewModelFactory {
+            initializer {
+                val app = checkNotNull(this[APPLICATION_KEY])
+                val dao = DespensaDatabase.obtener(app).loteDao()
+                LoteViewModel(LoteRepository(dao))
+            }
+        }
     }
 }
