@@ -61,14 +61,14 @@ sealed interface EstadoBusqueda {
 /**
  * Buscar producto en Open Food Facts por código de barras (Figma 02, 09, 06, 07).
  * La pantalla NO busca: solo muestra el [estado] que le llega y avisa con onBuscar.
- * Quien busca de verdad (Retrofit, desde un ViewModel) se conecta después.
+ * Quien busca de verdad es BuscarViewModel (con Retrofit).
  */
 @Composable
 fun BuscarProductoScreen(
     estado: EstadoBusqueda,
     onVolver: () -> Unit,
-    onBuscar: (String) -> Unit,         // botón "Buscar producto" (se conecta con Retrofit)
-    onReintentar: () -> Unit,           // "Reintentar conexión" (se conecta con Retrofit)
+    onBuscar: (String) -> Unit,         // botón "Buscar producto"
+    onReintentar: () -> Unit,           // "Reintentar conexión": repite la última búsqueda
     onRegistrarManual: () -> Unit,      // "Registrar producto manualmente"
     onVerLotes: () -> Unit,             // "Ver mis lotes guardados" -> vuelve a Por vencer
 ) {
@@ -136,13 +136,13 @@ fun BuscarProductoScreen(
                 EstadoBusqueda.SinResultados -> {
                     Mensaje(
                         titulo = "No encontramos ese producto",
-                        texto = "Revisa el código o busca por nombre. También puedes registrar el producto manualmente.",
+                        texto = "Revisa el código. También puedes registrar el producto manualmente.",
                     ) {
                         IconoEnCaja(Icons.Default.Search)
                     }
                     CajaInfo(titulo = "Prueba de otra forma") {
-                        TextoCaja("• Revisa el código del empaque.")
-                        TextoCaja("• Prueba con el nombre del producto.")
+                        TextoCaja("• Revisa que los números coincidan con los del empaque.")
+                        TextoCaja("• Algunos productos locales no están en Open Food Facts.")
                         TextButton(onClick = onRegistrarManual) {
                             Text("Registrar producto manualmente", fontWeight = FontWeight.SemiBold)
                         }

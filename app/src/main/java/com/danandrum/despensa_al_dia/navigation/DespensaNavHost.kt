@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -16,10 +17,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.danandrum.despensa_al_dia.ui.LoteViewModel
 import com.danandrum.despensa_al_dia.ui.buscar.BuscarProductoScreen
-import com.danandrum.despensa_al_dia.ui.buscar.EstadoBusqueda
+import com.danandrum.despensa_al_dia.ui.buscar.BuscarViewModel
 import com.danandrum.despensa_al_dia.ui.detalle.DetalleLoteScreen
 import com.danandrum.despensa_al_dia.ui.editar.EditarLoteScreen
 import com.danandrum.despensa_al_dia.ui.porvencer.PorVencerScreen
+import com.danandrum.despensa_al_dia.ui.registro.RegistrarLoteScreen
 import com.danandrum.despensa_al_dia.ui.registro.RegistroManualScreen
 import android.Manifest
 
@@ -29,6 +31,7 @@ object Rutas {
     const val POR_VENCER = "porvencer"
     const val BUSCAR = "buscar"
     const val REGISTRO_MANUAL = "registro-manual"
+    const val REGISTRAR = "registrar" // con el producto encontrado en Open Food Facts
 
     // Rutas con argumento: {loteId} es un hueco que se llena con el id del lote
     const val ARG_LOTE_ID = "loteId"
@@ -40,9 +43,6 @@ object Rutas {
 
     /** Ruta concreta: editar(2) -> "editar/2". */
     fun editar(loteId: Long) = "editar/$loteId"
-
-    // Registrar lote (producto encontrado en Open Food Facts) vuelve cuando llegue Retrofit:
-    // sin API no hay producto encontrado, y no usamos datos inventados.
 }
 
 /**
@@ -50,6 +50,8 @@ object Rutas {
  *
  * Recorridos:
  * - Por vencer -> tocar un lote -> Detalle -> Editar fecha y cantidad -> Editar
+ * - Por vencer -> Registrar llegada -> Buscar -> (encontrado) -> Registrar lote
+ *   -> Guardar -> vuelve a Por vencer con el lote nuevo
  * - Por vencer -> Registrar llegada -> Buscar -> (Sin resultados o atajo) -> Registro manual
  *   -> Guardar -> vuelve a Por vencer con el lote nuevo
  *
@@ -69,6 +71,8 @@ fun DespensaNavHost() {
     // Se escucha la lista de Room. Cada vez que la tabla cambia, `lotes` cambia y Compose redibuja.
     // WithLifecycle: deja de escuchar cuando la app está en segundo plano (ahorra batería).
     val lotes by loteViewModel.lotes.collectAsStateWithLifecycle()
+    // También afuera: Buscar encuentra el producto y Registrar lo usa, así que lo comparten
+    val buscarViewModel: BuscarViewModel = viewModel(factory = BuscarViewModel.Factory)
     // funciona igual si dicen que no: la alerta de Por vencer sigue apareciendo.
     // Por eso no hacemos nada con la respuesta: { }.
     val pedirPermisoNotificaciones = rememberLauncherForActivityResult(
@@ -91,7 +95,10 @@ fun DespensaNavHost() {
                 hoy = loteViewModel.hoy,
                 // La pantalla avisa qué lote se tocó
                 onLoteClick = { lote -> navController.navigate(Rutas.detalle(lote.id)) },
-                onRegistrarClick = { navController.navigate(Rutas.BUSCAR) },
+                onRegistrarClick = {
+                    buscarViewModel.reiniciar() // Buscar empieza limpia cada vez
+                    navController.navigate(Rutas.BUSCAR)
+                },
             )
         }
 
@@ -140,15 +147,62 @@ fun DespensaNavHost() {
         }
 
         composable(Rutas.BUSCAR) {
+            val estado by buscarViewModel.estado.collectAsStateWithLifecycle()
+            val irARegistrar by buscarViewModel.irARegistrar.collectAsStateWithLifecycle()
+
+            // LaunchedEffect corre su bloque cuando cambia la clave (irARegistrar), no en cada
+            // redibujo. Se navega una sola vez y se apaga el aviso: así, al volver con ← desde
+            // Registrar, Buscar no salta otra vez a Registrar.
+            LaunchedEffect(irARegistrar) {
+                if (irARegistrar) {
+                    buscarViewModel.yaNavego()
+                    navController.navigate(Rutas.REGISTRAR)
+                }
+            }
+
             BuscarProductoScreen(
-                // Sin API todavía: la pantalla se queda en su estado inicial
-                estado = EstadoBusqueda.Inicial,
+                estado = estado,
                 onVolver = { navController.volver() },
-                onBuscar = { _ -> /* Se conecta con Retrofit */ },
-                onReintentar = { /* Se conecta con Retrofit */ },
+                onBuscar = { codigo -> buscarViewModel.buscar(codigo) },
+                onReintentar = { buscarViewModel.reintentar() },
                 onRegistrarManual = { navController.navigate(Rutas.REGISTRO_MANUAL) },
                 // Vuelve a Por vencer sacando Buscar de la pila (inclusive = false: Por vencer se queda)
                 onVerLotes = { navController.popBackStack(Rutas.POR_VENCER, inclusive = false) },
+            )
+        }
+
+        composable(Rutas.REGISTRAR) {
+            val producto = buscarViewModel.productoEncontrado
+            if (producto == null) {
+                // No debería pasar (solo se llega aquí tras encontrar uno). Por si acaso, se vuelve.
+                LaunchedEffect(Unit) { navController.volver() }
+                return@composable
+            }
+
+            RegistrarLoteScreen(
+                nombre = producto.nombre,
+                codigo = producto.codigo,
+                marca = producto.marca,
+                cantidadEmpaque = producto.cantidadEmpaque,
+                imagenUrl = producto.imagenUrl,
+                hoy = loteViewModel.hoy,
+                vaAPedirPermiso = vaAPedirPermiso,
+                onVolver = { navController.volver() },
+                // La pantalla ya validó la fecha (Regla 1). Los datos del producto vienen de la API.
+                onGuardar = { fecha, unidades ->
+                    pedirPermisoSiEsPrimerLote() // permiso de notificaciones (solo primer lote, Android 13+)
+                    loteViewModel.registrarLote(
+                        nombre = producto.nombre,
+                        codigo = producto.codigo,
+                        marca = producto.marca,
+                        cantidadEmpaque = producto.cantidadEmpaque,
+                        imagenUrl = producto.imagenUrl,
+                        fechaVencimiento = fecha,
+                        unidades = unidades,
+                    )
+                    // Pila: Por vencer -> Buscar -> Registrar. Se vuelve directo a Por vencer.
+                    navController.popBackStack(Rutas.POR_VENCER, inclusive = false)
+                },
             )
         }
 

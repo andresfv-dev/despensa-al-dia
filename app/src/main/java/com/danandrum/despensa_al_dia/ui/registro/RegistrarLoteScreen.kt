@@ -8,6 +8,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Notifications
+import com.danandrum.despensa_al_dia.ui.theme.Beige
+import com.danandrum.despensa_al_dia.ui.theme.TextoPrincipal
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +51,8 @@ fun RegistrarLoteScreen(
     hoy: LocalDate,
     onVolver: () -> Unit,
     onGuardar: (LocalDate, Int) -> Unit,
+    // true = al guardar se va a pedir el permiso de notificaciones (primer lote, Android 13+)
+    vaAPedirPermiso: Boolean = false,
 ) {
     // Lo que el tendero va escribiendo. Es texto; al guardar se convierte a LocalDate.
     var textoFecha by rememberSaveable { mutableStateOf("") }
@@ -105,6 +110,17 @@ fun RegistrarLoteScreen(
                 colorTexto = OkTexto,
                 colorIcono = VerdeOliva,
             )
+            // explicamos para qué es el permiso antes de que salga el diálogo del sistema
+            if (vaAPedirPermiso) {
+                AvisoCaja(
+                    texto = "Al guardar te pediremos permiso para avisarte cada mañana qué se va a vencer. " +
+                        "Si no lo das, igual verás las alertas en Por vencer.",
+                    icono = Icons.Default.Notifications,
+                    fondo = Beige,
+                    colorTexto = TextoPrincipal,
+                    colorIcono = VerdeOliva,
+                )
+            }
             BotonPrincipal(
                 texto = "Guardar lote",
                 icono = Icons.Default.Check,
