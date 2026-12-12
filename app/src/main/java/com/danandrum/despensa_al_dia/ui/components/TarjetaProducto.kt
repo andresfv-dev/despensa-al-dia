@@ -2,13 +2,11 @@ package com.danandrum.despensa_al_dia.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +36,7 @@ fun TarjetaProducto(
     marca: String?,
     cantidadEmpaque: String?,
     codigo: String?,
+    imagenUrl: String? = null, // null = sin foto, se ve la inicial
     modifier: Modifier = Modifier,
     etiqueta: @Composable () -> Unit = {}, //Función para que cada pantalla coloque su etiqueta con su texto y colores
 ) {
@@ -46,7 +45,7 @@ fun TarjetaProducto(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(16.dp),
         ) {
-            FotoProducto(nombre = nombre)
+            FotoProducto(nombre = nombre, imagenUrl = imagenUrl, tamano = 72.dp)
             Spacer(Modifier.width(16.dp))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 etiqueta()
@@ -73,24 +72,6 @@ fun TarjetaProducto(
                 }
             }
         }
-    }
-}
-
-/** Cuadro con la inicial, hasta que carguemos la foto real con Coil **/
-@Composable
-private fun FotoProducto(nombre: String) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(72.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        Text(
-            text = nombre.take(1).uppercase(),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
