@@ -5,7 +5,7 @@ Desarrollo de Aplicaciones Móviles · Universidad del Valle 2026-2
 ## 1. Integrantes
 
 - Andrés Felipe Velásquez Moreno - 2459534
-- Daniela Retrepo Cárdenas - 2459527
+- Daniela Restrepo Cárdenas - 2459527
 
 ## 2. Problema y usuario
 

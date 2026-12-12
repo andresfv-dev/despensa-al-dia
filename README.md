@@ -52,7 +52,7 @@ No hay nada que configurar:
 
 ## Instalar la versión instalable (APK)
 
-1. Descargar `despensa-al-dia.apk` desde la sección **Releases** del repositorio.
+1. Descargar `Velasquez_Restrepo.apk` desde la sección **Releases** del repositorio.
 2. Abrirlo en el celular. Si Android lo pide, permitir **instalar apps de orígenes desconocidos** para el navegador o el gestor de archivos.
 3. Abrir **Despensa al Día**.
 

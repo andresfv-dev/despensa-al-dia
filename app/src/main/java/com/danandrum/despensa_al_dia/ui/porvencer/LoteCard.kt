@@ -34,6 +34,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val FORMATO_FECHA_CORTA = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es-CO"))
+// Con año: para fechas de otro año, así "15 dic 2027" no se confunde con el 15 dic de este año
+private val FORMATO_FECHA_CON_ANIO = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLanguageTag("es-CO"))
 
 @Composable
 fun LoteCard(
@@ -68,8 +70,10 @@ fun LoteCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                // Si vence este año basta "15 dic"; si es de otro año se agrega el año
+                val formato = if (lote.fechaVencimiento.year == hoy.year) FORMATO_FECHA_CORTA else FORMATO_FECHA_CON_ANIO
                 Text(
-                    text = "${lote.fechaVencimiento.format(FORMATO_FECHA_CORTA)} - ${textoUnidades(lote.unidades)}",
+                    text = "${lote.fechaVencimiento.format(formato)} - ${textoUnidades(lote.unidades)}",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
