@@ -57,6 +57,8 @@ dependencies {
     // Retrofit: llamadas a Open Food Facts (converter-gson convierte el JSON en clases de Kotlin)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
+    // Coil: descarga la foto del producto desde la URL que trae Open Food Facts
+    implementation(libs.coil.compose)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test) // runTest y Dispatchers.setMain para probar el ViewModel
     androidTestImplementation(platform(libs.androidx.compose.bom))
