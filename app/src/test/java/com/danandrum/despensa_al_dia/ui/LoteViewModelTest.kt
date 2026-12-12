@@ -123,6 +123,8 @@ private class DaoFalso : LoteDao {
     override fun observarLotes(): Flow<List<LoteEntity>> =
         filas.map { lista -> lista.sortedBy { it.fechaVencimiento } }
 
+    override suspend fun obtenerLotes(): List<LoteEntity> = filas.value
+
     override fun observarLote(id: Long): Flow<LoteEntity?> =
         filas.map { lista -> lista.find { it.id == id } }
 

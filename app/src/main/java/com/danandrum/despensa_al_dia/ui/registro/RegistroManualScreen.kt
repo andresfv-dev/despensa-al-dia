@@ -11,6 +11,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Notifications
+import com.danandrum.despensa_al_dia.ui.theme.Beige
+import com.danandrum.despensa_al_dia.ui.theme.TextoPrincipal
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -46,7 +49,7 @@ import java.time.LocalDate
 const val MENSAJE_NOMBRE_VACIO = "Escribe el nombre del producto."
 
 /**
- * Registro manual (Figma 03b): para productos que Open Food Facts no tiene,
+ * Registro manual: para productos que Open Food Facts no tiene,
  * como el pan de panadería. El tendero escribe el nombre y, si quiere, la marca.
  */
 @Composable
@@ -55,6 +58,8 @@ fun RegistroManualScreen(
     onVolver: () -> Unit,
     // nombre, marca (opcional), fecha de vencimiento, unidades
     onGuardar: (String, String?, LocalDate, Int) -> Unit,
+    // true = al guardar se va a pedir el permiso de notificaciones
+    vaAPedirPermiso: Boolean = false,
 ) {
     var nombre by rememberSaveable { mutableStateOf("") }
     var marca by rememberSaveable { mutableStateOf("") }
@@ -114,6 +119,17 @@ fun RegistroManualScreen(
                 colorTexto = OkTexto,
                 colorIcono = VerdeOliva,
             )
+            // explicamos para qué es el permiso antes de que salga el diálogo del sistema
+            if (vaAPedirPermiso) {
+                AvisoCaja(
+                    texto = "Al guardar te pediremos permiso para avisarte cada mañana qué se va a vencer. " +
+                        "Si no lo das, igual verás las alertas en Por vencer.",
+                    icono = Icons.Default.Notifications,
+                    fondo = Beige,
+                    colorTexto = TextoPrincipal,
+                    colorIcono = VerdeOliva,
+                )
+            }
             BotonPrincipal(
                 texto = "Guardar lote",
                 icono = Icons.Default.Check,
