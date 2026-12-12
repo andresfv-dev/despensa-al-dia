@@ -1,127 +1,242 @@
-# Propuesta de proyecto – Despensa al Día
+# Despensa al Día
 
-Desarrollo de Aplicaciones Móviles · Universidad del Valle 2026-2
+Aplicación Android para tiendas de barrio: el tendero registra los productos que le llegan con su fecha de vencimiento, y la app le muestra qué se va a vencer y le avisa cada mañana, para que los retire o los devuelva al proveedor antes de venderlos.
 
-## 1. Integrantes
+La app responde una sola pregunta: **¿qué se me va a vencer?** No es un sistema de inventario ni de ventas.
 
-- Andrés Felipe Velásquez Moreno - 2459534
-- Daniela Retrepo Cárdenas - 2459527
+Proyecto final de Desarrollo de Aplicaciones para Dispositivos Móviles · Universidad del Valle 2026-2.
 
-## 2. Problema y usuario
-
-Las tiendas de barrio pequeñas venden productos vencidos porque no llevan control de las fechas de vencimiento. El tendero recibe pedidos de varios proveedores, acomoda la mercancía y confía en su memoria. Cuando un producto vence en el estante, se vende sin que nadie lo note.
-
-Esto trae pérdidas, quejas de clientes y riesgo para la salud de quien compra.
-
-**Usuario:** el dueño o encargado de una tienda de barrio pequeña, que maneja la tienda solo o con una persona más y usa un celular Android. No tiene un sistema de inventario.
-
-## 3. Objetivo
-
-Que el tendero registre en segundos los productos que recibe, con su fecha de vencimiento, y que la app le avise antes de que se venzan. Así puede retirarlos o devolverlos al proveedor antes de venderlos.
-
-La app no es un sistema de inventario ni de ventas. Solo responde una pregunta: **¿qué se me va a vencer?**
-
-## 4. Recorrido principal
-
-El recorrido ocurre cuando llega un pedido del proveedor y el tendero acomoda la mercancía:
-
-1. El tendero abre la app y ve la pantalla **Por vencer**. Toca **Registrar llegada**.
-2. Escribe el código de barras del producto o busca por nombre (por ejemplo, "leche").
-3. La app consulta la API de Open Food Facts y muestra los resultados con nombre, marca y foto.
-4. El tendero selecciona un producto y la app muestra su detalle.
-5. Ingresa la **fecha de vencimiento** y la **cantidad** del lote, y lo guarda.
-6. El lote aparece en **Por vencer**, ordenado por fecha y con una etiqueta de estado ("OK", "Vence en 2 días", "VENCIDO").
-7. Cuando el lote se vende o se retira, el tendero cambia su estado desde el detalle del lote.
-
-Un **lote** es un producto con una fecha de vencimiento y una cantidad. La misma leche puede tener dos lotes si llegó con dos fechas distintas.
-
-Si no hay conexión, la app lo explica y no permite buscar productos nuevos. La lista **Por vencer** sigue disponible con los datos guardados en el celular.
-
-La consulta a la API tiene tres salidas: producto encontrado, no encontrado o sin conexión. Solo la primera lleva al registro del lote.
-
-## 5. Acciones y reglas de negocio
-
-**Acciones del usuario:**
-
-1. **Registrar un lote:** elegir un producto de la API e ingresar su fecha de vencimiento y su cantidad.
-2. **Cambiar el estado de un lote:** Disponible → Agotado (se vendió todo), Retirado (se sacó del estante) o Devuelto al proveedor.
-3. **Editar la fecha o la cantidad** de un lote ya registrado.
-
-**Reglas de negocio:**
-
-- **Regla 1:** no se puede registrar un lote que vence hoy o antes: la fecha de vencimiento debe ser posterior a hoy. La app muestra: *"Este producto vence hoy o ya venció. Revisa el empaque."*
-- **Regla 2:** un lote vencido no se puede marcar como *Agotado*; solo como *Retirado* o *Devuelto al proveedor*. La app muestra: *"Este producto ya venció; no debería venderse."*
-
-## 6. Pantallas previstas
-
-| Pantalla | Qué puede hacer el usuario |
+| Integrante | Código |
 | --- | --- |
-| Por vencer (inicio) | Ver sus lotes ordenados por fecha, con etiqueta de estado en texto y color. Ir a registrar una llegada. |
-| Buscar producto | Escribir un código de barras o un nombre y ver los resultados de la API. Ver mensajes de "Buscando…", "Sin resultados" o "Sin conexión". |
-| Detalle del producto y registro | Ver nombre, marca, foto y cantidad del producto. Ingresar fecha de vencimiento y cantidad, y guardar el lote. |
-| Detalle del lote | Ver los datos del lote y cambiar su estado o editar fecha y cantidad. |
+| Andrés Felipe Velásquez Moreno | 2459534 |
+| Daniela Restrepo Cárdenas | 2459527 |
 
-Todas las pantallas tienen un botón para volver y un título que indica dónde está el usuario.
+La propuesta original aprobada está en [docs/propuesta.md](docs/propuesta.md).
 
-## 7. Servicio externo: Open Food Facts
+---
 
-Usaremos [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api), una base de datos abierta y gratuita de productos alimenticios. No requiere registro ni clave, así que no hay credenciales que proteger en el repositorio.
+## Capturas
 
-**Consultas previstas:**
+| Por vencer | Buscar producto | Registrar lote (desde la API) |
+| --- | --- | --- |
+| <img src="docs/capturas/01-por-vencer.jpg" width="240" alt="Por vencer con la alerta, el resumen, los filtros y la lista de lotes"> | <img src="docs/capturas/02-buscar.jpg" width="240" alt="Buscar producto por código de barras"> | <img src="docs/capturas/03-registrar-lote.png" width="240" alt="Registrar lote con el producto encontrado en Open Food Facts"> |
 
-- Por código de barras: `GET https://world.openfoodfacts.org/api/v2/product/{codigo}.json?fields=code,product_name,brands,image_front_url,quantity`
-- Por nombre: `GET https://world.openfoodfacts.org/cgi/search.pl?search_terms={texto}&json=1&page_size=20`
+| Registro manual | Sin conexión | Detalle de un lote por vencer |
+| --- | --- | --- |
+| <img src="docs/capturas/04-registro-manual.jpg" width="240" alt="Registro manual de un producto que no está en la API"> | <img src="docs/capturas/05-sin-conexion.png" width="240" alt="Mensaje de sin conexión con reintentar y ver mis lotes"> | <img src="docs/capturas/06-detalle-por-vencer.jpg" width="240" alt="Detalle de un lote que vence en 2 días, con aviso y cambio de estado"> |
 
-**Información que obtenemos:** código, nombre, marca, cantidad (ej. "1100 ml") y foto del producto.
-
-**Respuesta exitosa y error:** si el producto existe, la respuesta trae `"status": 1` y los datos en `product`. Si no existe, trae `"status": 0` y la app muestra "Producto no encontrado". Si no hay conexión o el servicio falla, la app muestra un mensaje y permite reintentar.
-
-**Viabilidad en Colombia:** verificamos que hay productos de marcas típicas de tienda, por ejemplo [Leche Colanta 1100 ml](https://co.openfoodfacts.org/producto/7702129006132/leche-colanta) (7702129006132), [Salchicha Zenú](https://world.openfoodfacts.org/product/7701101261521/salchicha-zenu) (7701101261521), [Pan Blanco Bimbo](https://world.openfoodfacts.org/product/7705326002303/pan-blanco-bimbo) (7705326002303), [Yogurt Alpina](https://co.openfoodfacts.org/producto/7702001042012/yogurt-alpina) (7702001042012) y [Chocoramo](https://world.openfoodfacts.org/product/7702914596794/chocoramo-ramo) (7702914596794).
-
-## 8. Información guardada en el dispositivo
-
-Cada lote se guarda en el celular con Room, para que la lista se recupere al cerrar y abrir la app, incluso sin internet.
-
-| Dato | Origen |
+| Detalle de un lote al día | Permiso de notificaciones concedido |
 | --- | --- |
-| Código de barras, nombre, marca, URL de la foto | API (se copian al guardar) |
-| Fecha de vencimiento | Tendero |
-| Cantidad | Tendero |
-| Estado: Disponible, Agotado, Retirado o Devuelto | Tendero |
-| Fecha de registro | App |
+| <img src="docs/capturas/07-detalle-al-dia.jpg" width="240" alt="Detalle de un lote al día"> | <img src="docs/capturas/09-permiso-notificaciones.jpg" width="240" alt="Ajustes del celular: notificaciones permitidas para la app"> |
 
-Copiamos el nombre y la marca al guardar para que **Por vencer** no dependa de la API. Una capa de repositorio decidirá qué datos vienen de la API y cuáles de Room.
+**Notificación diaria** (celular real, durante una prueba del aviso):
 
-## 9. Capacidad del dispositivo y trabajo diferido
+<img src="docs/capturas/08-notificacion.png" width="480" alt="Notificación Revisa tu despensa: Prueba, 2 productos vencen esta semana">
 
-**Notificaciones (capacidad principal):** cada mañana, antes de abrir la tienda, la app avisa cuántos lotes vencen en los próximos días (ej. *"3 productos vencen esta semana"*). En Android 13 o superior pediremos el permiso de notificaciones cuando el tendero registre su primer lote, explicando para qué sirve. Si lo rechaza, la app sigue funcionando y la pantalla **Por vencer** muestra las alertas al abrirla.
 
-**Trabajo diferido (WorkManager):** una tarea periódica diaria revisa los lotes guardados en Room y lanza la notificación. Tiene sentido fuera de la interacción inmediata porque el tendero no debería tener que abrir la app para enterarse.
+---
 
-**Cámara (opcional):** escanear el código de barras en lugar de escribirlo. Si el permiso se rechaza, el código se escribe a mano.
+## Requisitos de ejecución
 
-## 10. Límites de la propuesta
+- Celular o emulador con **Android 8.0 (API 26) o superior**.
+- **Internet** solo para buscar productos nuevos. Todo lo demás funciona sin conexión.
+- Para compilar: **Android Studio** reciente (el proyecto usa AGP 9.4.1, Kotlin 2.2.10 y compileSdk/targetSdk 37). Android Studio trae su propio JDK; no hay que instalar nada más.
 
-No desarrollaremos durante el curso:
+## Configuración
 
-- Registro de ventas, precios o caja.
-- Control completo de inventario (stock mínimo, pedidos).
-- Gestión de proveedores.
-- Varias tiendas, cuentas de usuario o inicio de sesión.
-- Sincronización en la nube o entre celulares.
-- Agregar o editar productos en la base de datos de Open Food Facts.
+No hay nada que configurar:
 
-## 11. Dudas y dificultades
+- **Open Food Facts no necesita clave ni registro**, así que el repositorio no tiene credenciales.
+- La base de datos (Room) se crea sola la primera vez que se abre la app.
+- El aviso diario se programa solo al abrir la app.
 
-- **Cobertura de productos:** Open Food Facts es colaborativa y no tiene todos los productos colombianos (por ejemplo, pan de panadería local o marcas regionales). Proponemos permitir escribir el nombre a mano cuando el producto no aparezca. ¿Es aceptable?
-- **Búsqueda por nombre:** la documentación indica que la búsqueda por texto en `/cgi/search.pl` es heredada (*legacy*). ¿Podemos usarla, o basta con la consulta por código de barras?
-- **Límites de uso:** la API permite 15 consultas por minuto para productos y 10 para búsquedas. Buscaremos solo al tocar un botón, no con cada letra.
-- **Datos incompletos:** algunas fichas no tienen marca o cantidad. Tendremos que manejar esos campos como opcionales.
-- **Capacidad del dispositivo:** nos comprometemos con las notificaciones. La cámara para escanear códigos queda como mejora opcional si el tiempo alcanza. ¿Es suficiente con las notificaciones?
+## Instalar la versión instalable (APK)
 
-## 12. Decisiones tomadas
+1. Descargar `despensa-al-dia.apk` desde la sección **Releases** del repositorio.
+2. Abrirlo en el celular. Si Android lo pide, permitir **instalar apps de orígenes desconocidos** para el navegador o el gestor de archivos.
+3. Abrir **Despensa al Día**.
 
-Respuestas a las preguntas de la asesoría de la Fase 4. Consultar antes de empezar la Fase 5.
+## Abrir y ejecutar el proyecto
 
-1. **Un producto que vence hoy no se puede vender.** La Regla 1 rechaza la fecha de hoy y las anteriores (`validarFechaVencimiento` usa `isAfter(hoy)` en `domain/Reglas.kt`).
-2. **`LoteViewModel` compartido entre Por vencer y Detalle del lote.** Seguimos el patrón de la clase de ViewModel: la lista vive en el ViewModel con `mutableStateOf` y `private set`, las pantallas la leen y piden los cambios con funciones (como `toggleFavorite` con `map` y `copy`), y se obtiene con `viewModel()`. El ejemplo de clase usa el ViewModel en una sola pantalla; compartirlo entre dos destinos del NavHost (crearlo afuera del `NavHost`) es decisión nuestra para que un cambio de estado en el detalle se vea al volver a la lista. La profesora no lo ha objetado; debemos poder explicar por qué lo hicimos así.
+1. Clonar el repositorio: `git clone https://github.com/andresfv-dev/despensa-al-dia.git`
+2. En Android Studio: **File → Open** y elegir la carpeta `despensa-al-dia`.
+3. Esperar a que termine **Gradle Sync**.
+4. Elegir un emulador o un celular conectado y darle **Run ▶**.
+
+Pruebas unitarias: clic derecho en `app/src/test` → **Run 'Tests in…'**, o en la terminal `./gradlew testDebugUnitTest`.
+
+---
+
+## Pasos para probar el recorrido
+
+Códigos de barras de prueba que sí están en Open Food Facts:
+
+| Producto | Código |
+| --- | --- |
+| Leche Colanta 1100 ml | `7702129006132` |
+| Yogurt Alpina | `7702001042012` |
+| Salchicha Zenú | `7701101261521` |
+| Pan Blanco Bimbo | `7705326002303` |
+
+### 1. Registrar un lote desde la API (recorrido principal)
+
+1. En **Por vencer**, tocar **Registrar llegada**.
+2. Escribir `7702129006132` y tocar **Buscar producto**. Mientras consulta se ve **"Buscando…"**.
+3. La app abre **Registrar lote** con el nombre, la marca y la cantidad que vienen de la API.
+4. Escribir la fecha de vencimiento como `dd/mm/aaaa` (por ejemplo, una fecha dentro de 3 días) y las unidades.
+5. Tocar **Guardar lote**. En Android 13 o superior, con el primer lote aparece antes una explicación y luego el permiso de notificaciones.
+6. El lote aparece en **Por vencer** con la etiqueta **"Vence en 3 días"**.
+
+### 2. Producto que no está en la API → registro manual
+
+1. Buscar un código que no exista, por ejemplo `7709876543210`.
+2. La app muestra **"No encontramos ese producto"**.
+3. Tocar **Registrar producto manualmente**, escribir el nombre (por ejemplo, "Pan de panadería") y la fecha, y guardar.
+
+La profesora aprobó el registro manual para productos que Open Food Facts no tiene, como el pan de panadería o las marcas locales.
+
+### 3. Sin conexión
+
+1. Activar el **modo avión** y buscar cualquier código.
+2. La app muestra **"Sin conexión"**, con **Reintentar conexión** y **Ver mis lotes guardados**.
+3. **Por vencer** sigue mostrando los lotes guardados en el celular.
+4. Quitar el modo avión y tocar **Reintentar conexión**: repite la última búsqueda.
+
+### 4. Cambiar el estado y editar un lote
+
+1. En **Por vencer**, tocar un lote para abrir el **Detalle**.
+2. Elegir **Agotado**, **Retirado** o **Devuelto** y tocar **Guardar estado**. El lote sale de la lista de disponibles.
+3. Desde el detalle, **Editar** permite cambiar la fecha o la cantidad.
+
+### 5. Reglas de negocio
+
+- **Regla 1:** registrar un lote con fecha de hoy o anterior → la app no lo guarda y muestra *"Este producto vence hoy o ya venció. Revisa el empaque."*
+- **Regla 2:** en un lote vencido, la opción **Agotado** no está disponible: solo se puede marcar como **Retirado** o **Devuelto**. La app muestra *"Este producto ya venció; no debería venderse."*
+
+### 6. Datos guardados
+
+Cerrar la app por completo (quitarla de recientes) y volver a abrirla: los lotes y sus estados siguen ahí.
+
+### 7. Aviso diario
+
+- Cada día, alrededor de las **7:00 a. m.**, llega la notificación **"Revisa tu despensa"** con un texto como *"1 producto ya venció y 2 productos vencen esta semana."* Al tocarla se abre Por vencer.
+- Si no hay nada vencido ni por vencer en los próximos 7 días, no se envía notificación.
+- Si se rechaza el permiso, la app sigue funcionando y **Por vencer** muestra la misma alerta arriba de la lista.
+- Para probarlo sin esperar a la mañana: cambiar `HORA_DEL_AVISO` en `notificaciones/AvisoDiario.kt` a la hora siguiente, desinstalar y volver a instalar la app (el aviso ya programado conserva su hora), y esperar.
+
+---
+
+## Cómo está construida
+
+### Qué viene de la API y qué decide el usuario
+
+| Dato | Origen | Dónde se guarda |
+| --- | --- | --- |
+| Código de barras, nombre, marca, cantidad del empaque, URL de la foto | Open Food Facts (se copian al guardar) | Room |
+| Fecha de vencimiento y unidades | El tendero | Room |
+| Estado: Disponible, Agotado, Retirado o Devuelto | El tendero | Room |
+| Fecha de registro | La app | Room |
+
+Los datos del producto se copian al guardar, así **Por vencer no depende de la API** y funciona sin internet.
+
+### Capas
+
+```
+Pantallas (Compose)  →  ViewModel  →  Repositorio  →  Room (local) / Retrofit (Open Food Facts)
+```
+
+| Capa | Archivos |
+| --- | --- |
+| Pantallas | `ui/porvencer`, `ui/buscar`, `ui/registro`, `ui/detalle`, `ui/editar` y componentes reutilizables en `ui/components` |
+| Estado | `LoteViewModel` (lotes guardados) y `BuscarViewModel` (estado de la búsqueda y producto encontrado) |
+| Repositorios | `LoteRepository` (solo Room) y `ProductoRepository` (solo Open Food Facts) |
+| Datos | `data/local` (Room: `LoteEntity`, `LoteDao`, `DespensaDatabase`) y `data/remote` (Retrofit: `OpenFoodFactsApi`, `ProductoDto`) |
+| Reglas | `domain/Reglas.kt`, `domain/Vencimiento.kt`, `domain/Alerta.kt` (lógica sin Android, con pruebas) |
+| Navegación | `navigation/DespensaNavHost.kt` |
+| Aviso diario | `notificaciones/AvisoDiario.kt` y `notificaciones/AvisoDiarioWorker.kt` |
+
+### Flujo de un evento (ejemplo: guardar un lote)
+
+1. El tendero toca **Guardar lote**. La pantalla valida la fecha (Regla 1) y llama a `onGuardar`.
+2. El `DespensaNavHost` llama a `loteViewModel.registrarLote(...)`.
+3. El ViewModel, en una corrutina, le pide al `LoteRepository` que inserte el lote y este se lo pasa al `LoteDao` de Room.
+4. Room avisa que la tabla cambió. El `Flow` de lotes emite la lista nueva y el ViewModel la expone como `StateFlow`.
+5. **Por vencer** escucha esa lista con `collectAsStateWithLifecycle` y Compose redibuja con el lote nuevo.
+
+### Servicio externo: Open Food Facts
+
+- **Documentación:** <https://openfoodfacts.github.io/openfoodfacts-server/api/>
+- **Consulta:** `GET https://world.openfoodfacts.org/api/v2/product/{codigo}?fields=product_name,brands,quantity,image_front_small_url`
+- **Cliente:** Retrofit + Gson con un `User-Agent` que identifica la app (lo pide Open Food Facts) y 10 s de espera máxima.
+
+| Respuesta | Cómo se representa | Qué ve el usuario |
+| --- | --- | --- |
+| `status: 1` y el producto tiene nombre | `ResultadoBusqueda.Encontrado(producto)` | Pasa a **Registrar lote** |
+| `status: 0`, HTTP 404 o el producto no tiene nombre | `ResultadoBusqueda.NoEncontrado` | "No encontramos ese producto" y la opción de registrarlo a mano |
+| Sin internet, tiempo agotado o error del servidor | `ResultadoBusqueda.SinConexion` | "Sin conexión", con Reintentar y Ver mis lotes guardados |
+
+### Capacidad del dispositivo y trabajo diferido
+
+- **Notificaciones:** aviso diario de los lotes vencidos y por vencer. Es la capacidad principal: el tendero no debería tener que abrir la app para enterarse.
+- **WorkManager:** un trabajo periódico (`AvisoDiarioWorker`) revisa Room cada día a las 7:00 a. m. y lanza la notificación, aunque la app esté cerrada o el celular se haya reiniciado.
+- **Permiso `POST_NOTIFICATIONS` (Android 13+):** se pide al guardar el primer lote, después de explicar en pantalla para qué sirve. Si se rechaza, la alerta sigue en Por vencer.
+
+| Permiso | Para qué | Cuándo se pide |
+| --- | --- | --- |
+| `INTERNET` | Buscar productos en Open Food Facts | Lo concede Android al instalar |
+| `POST_NOTIFICATIONS` | Aviso diario | Al guardar el primer lote (solo Android 13+) |
+
+### Accesibilidad
+
+- El estado de cada lote se muestra **en texto** ("Vence en 3 días", "VENCIDO", "AL DÍA"), además del color.
+- Los botones de solo ícono tienen descripción para TalkBack (por ejemplo, "Volver", "Quitar una unidad", "Agregar una unidad").
+- Los campos tienen etiqueta visible y texto de ayuda o de error debajo.
+
+---
+
+## Decisiones tomadas
+
+1. **Un producto que vence hoy cuenta como vencido.** La Regla 1 rechaza la fecha de hoy y las anteriores (`validarFechaVencimiento` en `domain/Reglas.kt`). Lo pidió definir la profesora.
+2. **`LoteViewModel` compartido entre pantallas.** Se crea fuera del `NavHost` para que un cambio hecho en el detalle se vea al volver a la lista. `BuscarViewModel` también se comparte entre Buscar y Registrar lote, porque Registrar usa el producto que encontró Buscar.
+3. **Búsqueda solo por código de barras.** La profesora sugirió empezar por código de barras y dejar la búsqueda por nombre como ampliación.
+4. **Registro manual** cuando el producto no está en la API, aprobado por la profesora.
+5. **Se copian los datos del producto en Room** al guardar, para que Por vencer funcione sin internet.
+6. **Aviso a las 7:00 a. m., ventana de 7 días** y solo con lotes Disponibles. Si no hay nada que avisar, no se envía notificación. Por vencer y la notificación usan la misma función (`mensajeDeAlerta`), así dicen lo mismo.
+7. **El permiso de notificaciones se pide con el primer lote** y no al abrir la app, para que el tendero entienda para qué sirve.
+
+La documentación detallada de las notificaciones está en el documento de notificaciones del equipo.
+
+---
+
+## Pruebas
+
+**Pruebas unitarias (19, todas pasan)** en `app/src/test`:
+
+| Archivo | Qué comprueba |
+| --- | --- |
+| `ReglasTest` (8) | "Vence hoy" cuenta como vencido, Regla 1 (ayer, hoy y mañana) y Regla 2 (estados permitidos para un lote vencido, que vence hoy o vigente) |
+| `AlertaTest` (6) | El texto de la alerta: sin lotes, lotes lejanos, solo vencidos, solo por vencer, ambos, y que los lotes no disponibles no cuentan |
+| `LoteViewModelTest` (4) | Lista vacía al inicio, registrar, cambiar estado y editar un lote, con un DAO falso |
+
+**Pruebas manuales** en emulador (Android API 37) con la API real: búsqueda encontrada, no encontrada, sin conexión, reintentar, volver desde Registrar, registro completo, aviso diario con y sin permiso.
+
+---
+
+## Participación
+
+| Integrante | Aportes principales |
+| --- | --- |
+| Andrés | Configuración inicial y estructura de carpetas, pantalla Por vencer, componentes reutilizables, pantallas de detalle, editar, registro manual y buscar, navegación entre ellas, Room (entidad, converters, DAO, base de datos y repositorio), `LoteViewModel` con Room, integración con Open Food Facts (Retrofit, `ProductoRepository`, `BuscarViewModel`) |
+| Daniela | Tema con los colores del Figma, ViewModel y Navigation iniciales, reglas de negocio y sus pruebas, `LoteViewModel` como fuente única de los lotes, NavHost, Registrar lote, alertas en Por vencer, aviso diario con WorkManager y notificaciones con su permiso, integración final de las ramas |
+
+Cada cambio se hizo en una rama propia y entró a `main` mediante un pull request revisado por el otro integrante.
+
+---
+
+## Limitaciones y trabajo futuro
+
+- **Búsqueda por nombre** (ampliación sugerida por la profesora).
+- **Escanear el código con la cámara**, en lugar de escribirlo.
+- **Foto del producto** con Coil: la URL ya se guarda, pero la tarjeta muestra la inicial del nombre.
+- **El aviso no llega a la hora exacta:** WorkManager puede retrasarlo unos minutos si el celular está ahorrando batería.
+- La app no es un sistema de inventario, ventas ni proveedores (ver los límites en la [propuesta](docs/propuesta.md)).
