@@ -62,4 +62,8 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    // WorkManager: el aviso diario corre aunque la app esté cerrada
+    implementation(libs.androidx.work.runtime.ktx)
+
+
 }

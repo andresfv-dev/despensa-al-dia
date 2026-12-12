@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,8 +34,12 @@ import com.danandrum.despensa_al_dia.data.lotesDeEjemplo
 import com.danandrum.despensa_al_dia.domain.EstadoLote
 import com.danandrum.despensa_al_dia.domain.Lote
 import com.danandrum.despensa_al_dia.domain.Vencimiento
+import com.danandrum.despensa_al_dia.domain.mensajeDeAlerta
 import com.danandrum.despensa_al_dia.domain.vencimiento
+import com.danandrum.despensa_al_dia.ui.components.AvisoCaja
 import com.danandrum.despensa_al_dia.ui.theme.DespensaaldiaTheme
+import com.danandrum.despensa_al_dia.ui.theme.ProntoFondo
+import com.danandrum.despensa_al_dia.ui.theme.ProntoTexto
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -62,7 +67,7 @@ fun PorVencerScreen(
     val disponibles = lotes.filter { it.estado == EstadoLote.DISPONIBLE }
     val vencidos = disponibles.count { it.vencimiento(hoy) == Vencimiento.Vencido }
     val estaSemana = disponibles.count { it.vencimiento(hoy) is Vencimiento.Pronto }
-
+    val alerta = mensajeDeAlerta(lotes, hoy)
     val visibles = disponibles
         .filter { lote ->
             when (filtro) {
@@ -94,6 +99,18 @@ fun PorVencerScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             item { Encabezado() }
+
+            if(alerta !=null){
+                item {
+                    AvisoCaja(
+                        texto = alerta,
+                        icono = Icons.Default.Warning,
+                        fondo = ProntoFondo,
+                        colorTexto = ProntoTexto,
+                    )
+                }
+            }
+
             item { ResumenCard(vencidos = vencidos, estaSemana = estaSemana) }
             item { FiltroChips(seleccionado = filtro, onSeleccionar = { filtro = it }) }
             item { TituloLista(hoy = hoy) }
