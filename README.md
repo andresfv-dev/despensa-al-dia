@@ -13,6 +13,8 @@ Proyecto final de Desarrollo de Aplicaciones para Dispositivos Móviles · Unive
 
 La propuesta original aprobada está en [docs/propuesta.md](docs/propuesta.md).
 
+El diseño de las pantallas lo hizo Daniela en Figma: [ver el diseño en Figma](https://www.figma.com/design/DYzfKsD5h4yvQNF9VsrDUz/Aplicaciones-Moviles?node-id=0-1&t=ODkoicFLOLIprLvS-1).
+
 ---
 
 ## Capturas
@@ -229,7 +231,7 @@ La documentación detallada de las notificaciones está en el documento de notif
 | Integrante | Aportes principales |
 | --- | --- |
 | Andrés | Configuración inicial y estructura de carpetas, pantalla Por vencer, componentes reutilizables, pantallas de detalle, editar, registro manual y buscar, navegación entre ellas, Room (entidad, converters, DAO, base de datos y repositorio), `LoteViewModel` con Room, integración con Open Food Facts (Retrofit, `ProductoRepository`, `BuscarViewModel`), foto del producto con Coil |
-| Daniela | Tema con los colores del Figma, ViewModel y Navigation iniciales, reglas de negocio y sus pruebas, `LoteViewModel` como fuente única de los lotes, NavHost, Registrar lote, alertas en Por vencer, aviso diario con WorkManager y notificaciones con su permiso, integración final de las ramas |
+| Daniela | Diseño de las pantallas en [Figma](https://www.figma.com/design/DYzfKsD5h4yvQNF9VsrDUz/Aplicaciones-Moviles?node-id=0-1&t=ODkoicFLOLIprLvS-1), tema con los colores del Figma, ViewModel y Navigation iniciales, reglas de negocio y sus pruebas, `LoteViewModel` como fuente única de los lotes, NavHost, Registrar lote, alertas en Por vencer, aviso diario con WorkManager y notificaciones con su permiso, integración final de las ramas |
 
 Cada cambio se hizo en una rama propia y entró a `main` mediante un pull request revisado por el otro integrante.
 
