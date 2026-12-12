@@ -1,5 +1,8 @@
 package com.danandrum.despensa_al_dia.navigation
 
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,6 +23,7 @@ import com.danandrum.despensa_al_dia.ui.editar.EditarLoteScreen
 import com.danandrum.despensa_al_dia.ui.porvencer.PorVencerScreen
 import com.danandrum.despensa_al_dia.ui.registro.RegistrarLoteScreen
 import com.danandrum.despensa_al_dia.ui.registro.RegistroManualScreen
+import android.Manifest
 
 //Las rutas se escriben una sola vez en este object para que startDestination, composable
 // y navigate usen el mismo texto. const val = texto fijo que nunca cambia (en caso de no coincidir, la navegación falla)..
@@ -69,6 +73,19 @@ fun DespensaNavHost() {
     val lotes by loteViewModel.lotes.collectAsStateWithLifecycle()
     // También afuera: Buscar encuentra el producto y Registrar lo usa, así que lo comparten
     val buscarViewModel: BuscarViewModel = viewModel(factory = BuscarViewModel.Factory)
+    // funciona igual si dicen que no: la alerta de Por vencer sigue apareciendo.
+    // Por eso no hacemos nada con la respuesta: { }.
+    val pedirPermisoNotificaciones = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+    // Solo Android 13 (TIRAMISU) o superior pide este permiso; en los anteriores ya viene concedido.
+    // Primer lote y Android 13+: se muestra la explicación y, al guardar, se pide el permiso
+    val vaAPedirPermiso = lotes.isEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    val pedirPermisoSiEsPrimerLote = {
+        if (vaAPedirPermiso) {
+            pedirPermisoNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     NavHost(navController = navController, startDestination = Rutas.POR_VENCER) {
 
@@ -169,9 +186,11 @@ fun DespensaNavHost() {
                 cantidadEmpaque = producto.cantidadEmpaque,
                 imagenUrl = producto.imagenUrl,
                 hoy = loteViewModel.hoy,
+                vaAPedirPermiso = vaAPedirPermiso,
                 onVolver = { navController.volver() },
                 // La pantalla ya validó la fecha (Regla 1). Los datos del producto vienen de la API.
                 onGuardar = { fecha, unidades ->
+                    pedirPermisoSiEsPrimerLote() // permiso de notificaciones (solo primer lote, Android 13+)
                     loteViewModel.registrarLote(
                         nombre = producto.nombre,
                         codigo = producto.codigo,
@@ -190,9 +209,11 @@ fun DespensaNavHost() {
         composable(Rutas.REGISTRO_MANUAL) {
             RegistroManualScreen(
                 hoy = loteViewModel.hoy,
+                vaAPedirPermiso = vaAPedirPermiso,
                 onVolver = { navController.volver() },
                 // La pantalla ya validó nombre y fecha (Regla 1); aquí solo se guarda.
                 onGuardar = { nombre, marca, fecha, unidades ->
+                    pedirPermisoSiEsPrimerLote()//permiso Noti
                     loteViewModel.registrarLote(
                         nombre = nombre,
                         codigo = null,          // escrito a mano: no tiene código de barras

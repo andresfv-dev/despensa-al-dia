@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!--permisos, este es para el aviso diario (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Para buscar productos en Open Food Facts. Es un permiso "normal":
          Android lo concede al instalar, sin preguntarle al usuario. -->

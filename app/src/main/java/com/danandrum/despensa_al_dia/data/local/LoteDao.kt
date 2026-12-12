@@ -14,6 +14,10 @@ interface LoteDao {
     @Query("SELECT * FROM lotes ORDER BY fecha_vencimiento ASC")
     fun observarLotes(): Flow<List<LoteEntity>>
 
+    // Aviso diario: el Worker lee la lista una sola vez (no necesita escuchar cambios)
+    @Query("SELECT * FROM lotes")
+    suspend fun obtenerLotes(): List<LoteEntity>
+
     // Detalle / Editar: uno solo (null si no existe)
     @Query("SELECT * FROM lotes WHERE id = :id")
     fun observarLote(id: Long): Flow<LoteEntity?>

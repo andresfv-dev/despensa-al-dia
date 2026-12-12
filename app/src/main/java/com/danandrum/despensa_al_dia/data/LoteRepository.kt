@@ -21,6 +21,9 @@ class LoteRepository(private val dao: LoteDao) {
     fun observarLotes(): Flow<List<Lote>> =
         dao.observarLotes().map { filas -> filas.map { it.aDominio() } }
 
+    // Para el aviso diario: una foto de la tabla en este momento, ya convertida a Lote
+    suspend fun obtenerLotes(): List<Lote> = dao.obtenerLotes().map { it.aDominio() }
+
     // ?. porque el lote puede no existir (lo borraron, o el id llegó mal)
     fun observarLote(id: Long): Flow<Lote?> =
         dao.observarLote(id).map { it?.aDominio() }
