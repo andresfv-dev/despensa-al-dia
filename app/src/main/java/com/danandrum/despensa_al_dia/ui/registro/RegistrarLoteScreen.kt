@@ -47,7 +47,7 @@ fun RegistrarLoteScreen(
     codigo: String?,
     marca: String?,
     cantidadEmpaque: String?,
-    imagenUrl: String?, // se usará cuando carguemos la foto con Coil
+    imagenUrl: String?,
     hoy: LocalDate,
     onVolver: () -> Unit,
     onGuardar: (LocalDate, Int) -> Unit,
@@ -80,6 +80,7 @@ fun RegistrarLoteScreen(
                 marca = marca,
                 cantidadEmpaque = cantidadEmpaque,
                 codigo = codigo,
+                imagenUrl = imagenUrl,
             ) {
                 EtiquetaTexto(
                     texto = "PRODUCTO ENCONTRADO",

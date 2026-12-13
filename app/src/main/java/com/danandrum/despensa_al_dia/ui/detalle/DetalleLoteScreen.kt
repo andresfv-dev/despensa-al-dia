@@ -115,6 +115,7 @@ fun DetalleLoteScreen(
                 marca = lote.marca,
                 cantidadEmpaque = lote.cantidadEmpaque,
                 codigo = lote.codigo,
+                imagenUrl = lote.imagenUrl,
             ) {
                 EtiquetaVencimiento(lote.vencimiento(hoy))
             }

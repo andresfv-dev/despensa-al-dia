@@ -87,6 +87,7 @@ fun EditarLoteScreen(
                 marca = lote.marca,
                 cantidadEmpaque = lote.cantidadEmpaque,
                 codigo = lote.codigo,
+                imagenUrl = lote.imagenUrl,
             ) {
                 EtiquetaTexto(texto = "EDITANDO LOTE", fondo = Beige, colorTexto = TextoPrincipal)
             }

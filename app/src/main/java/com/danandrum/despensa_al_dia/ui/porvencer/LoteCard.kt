@@ -1,15 +1,11 @@
 package com.danandrum.despensa_al_dia.ui.porvencer
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
@@ -19,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -28,6 +23,7 @@ import com.danandrum.despensa_al_dia.data.lotesDeEjemplo
 import com.danandrum.despensa_al_dia.domain.Lote
 import com.danandrum.despensa_al_dia.domain.vencimiento
 import com.danandrum.despensa_al_dia.ui.components.EtiquetaVencimiento
+import com.danandrum.despensa_al_dia.ui.components.FotoProducto
 import com.danandrum.despensa_al_dia.ui.theme.DespensaaldiaTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -49,7 +45,7 @@ fun LoteCard(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(12.dp),
         ) {
-            FotoProvisional(nombre = lote.nombre)
+            FotoProducto(nombre = lote.nombre, imagenUrl = lote.imagenUrl, tamano = 64.dp)
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -87,24 +83,6 @@ fun LoteCard(
 
 /** Función para mostrar las unidades del lote */
 private fun textoUnidades(unidades: Int) = if (unidades == 1) "1 unidad" else "$unidades unidades"
-
-/** Cuadro con la inicial del producto, hasta tener las fotos de la API (etapa 4 dice la IA). */
-@Composable
-private fun FotoProvisional(nombre: String) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(64.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        Text(
-            text = nombre.take(1).uppercase(),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
 
 @Preview(showBackground = true)
 @Composable

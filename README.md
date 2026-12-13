@@ -13,6 +13,8 @@ Proyecto final de Desarrollo de Aplicaciones para Dispositivos Móviles · Unive
 
 La propuesta original aprobada está en [docs/propuesta.md](docs/propuesta.md).
 
+El diseño de las pantallas lo hizo Daniela en Figma: [ver el diseño en Figma](https://www.figma.com/design/DYzfKsD5h4yvQNF9VsrDUz/Aplicaciones-Moviles?node-id=0-1&t=ODkoicFLOLIprLvS-1).
+
 ---
 
 ## Capturas
@@ -25,9 +27,9 @@ La propuesta original aprobada está en [docs/propuesta.md](docs/propuesta.md).
 | --- | --- | --- |
 | <img src="docs/capturas/04-registro-manual.jpg" width="240" alt="Registro manual de un producto que no está en la API"> | <img src="docs/capturas/05-sin-conexion.png" width="240" alt="Mensaje de sin conexión con reintentar y ver mis lotes"> | <img src="docs/capturas/06-detalle-por-vencer.jpg" width="240" alt="Detalle de un lote que vence en 2 días, con aviso y cambio de estado"> |
 
-| Detalle de un lote al día | Permiso de notificaciones concedido |
-| --- | --- |
-| <img src="docs/capturas/07-detalle-al-dia.jpg" width="240" alt="Detalle de un lote al día"> | <img src="docs/capturas/09-permiso-notificaciones.jpg" width="240" alt="Ajustes del celular: notificaciones permitidas para la app"> |
+| Detalle de un lote al día | Permiso de notificaciones concedido | Foto del producto en Por vencer |
+| --- | --- | --- |
+| <img src="docs/capturas/07-detalle-al-dia.jpg" width="240" alt="Detalle de un lote al día"> | <img src="docs/capturas/09-permiso-notificaciones.jpg" width="240" alt="Ajustes del celular: notificaciones permitidas para la app"> | <img src="docs/capturas/10-foto-en-lista.png" width="240" alt="Lote de leche con la foto del empaque descargada de Open Food Facts"> |
 
 **Notificación diaria** (celular real, durante una prueba del aviso):
 
@@ -168,6 +170,7 @@ Pantallas (Compose)  →  ViewModel  →  Repositorio  →  Room (local) / Retro
 - **Documentación:** <https://openfoodfacts.github.io/openfoodfacts-server/api/>
 - **Consulta:** `GET https://world.openfoodfacts.org/api/v2/product/{codigo}?fields=product_name,brands,quantity,image_front_small_url`
 - **Cliente:** Retrofit + Gson con un `User-Agent` que identifica la app (lo pide Open Food Facts) y 10 s de espera máxima.
+- **Foto del producto:** el JSON solo trae la dirección (`image_front_small_url`); **Coil** descarga la imagen aparte, con el mismo `User-Agent` y hasta 30 s de espera, porque el servidor de imágenes a veces tarda más que el de datos. Mientras carga, si falla o si el lote es de registro manual (sin foto), se ve la inicial del producto y el resto de la tarjeta no cambia. Coil guarda la foto en el celular, así que se sigue viendo sin internet.
 
 | Respuesta | Cómo se representa | Qué ve el usuario |
 | --- | --- | --- |
@@ -203,6 +206,7 @@ Pantallas (Compose)  →  ViewModel  →  Repositorio  →  Room (local) / Retro
 5. **Se copian los datos del producto en Room** al guardar, para que Por vencer funcione sin internet.
 6. **Aviso a las 7:00 a. m., ventana de 7 días** y solo con lotes Disponibles. Si no hay nada que avisar, no se envía notificación. Por vencer y la notificación usan la misma función (`mensajeDeAlerta`), así dicen lo mismo.
 7. **El permiso de notificaciones se pide con el primer lote** y no al abrir la app, para que el tendero entienda para qué sirve.
+8. **Room guarda la dirección de la foto, no la imagen.** La imagen la descarga y la guarda Coil en su caché; así la base de datos queda liviana.
 
 La documentación detallada de las notificaciones está en el documento de notificaciones del equipo.
 
@@ -218,7 +222,7 @@ La documentación detallada de las notificaciones está en el documento de notif
 | `AlertaTest` (6) | El texto de la alerta: sin lotes, lotes lejanos, solo vencidos, solo por vencer, ambos, y que los lotes no disponibles no cuentan |
 | `LoteViewModelTest` (4) | Lista vacía al inicio, registrar, cambiar estado y editar un lote, con un DAO falso |
 
-**Pruebas manuales** en emulador (Android API 37) con la API real: búsqueda encontrada, no encontrada, sin conexión, reintentar, volver desde Registrar, registro completo, aviso diario con y sin permiso.
+**Pruebas manuales** en emulador (Android API 37) con la API real: búsqueda encontrada, no encontrada, sin conexión, reintentar, volver desde Registrar, registro completo, aviso diario con y sin permiso, foto del producto en Registrar lote y en Por vencer, también sin conexión.
 
 ---
 
@@ -226,8 +230,8 @@ La documentación detallada de las notificaciones está en el documento de notif
 
 | Integrante | Aportes principales |
 | --- | --- |
-| Andrés | Configuración inicial y estructura de carpetas, pantalla Por vencer, componentes reutilizables, pantallas de detalle, editar, registro manual y buscar, navegación entre ellas, Room (entidad, converters, DAO, base de datos y repositorio), `LoteViewModel` con Room, integración con Open Food Facts (Retrofit, `ProductoRepository`, `BuscarViewModel`) |
-| Daniela | Tema con los colores del Figma, ViewModel y Navigation iniciales, reglas de negocio y sus pruebas, `LoteViewModel` como fuente única de los lotes, NavHost, Registrar lote, alertas en Por vencer, aviso diario con WorkManager y notificaciones con su permiso, integración final de las ramas |
+| Andrés | Configuración inicial y estructura de carpetas, pantalla Por vencer, componentes reutilizables, pantallas de detalle, editar, registro manual y buscar, navegación entre ellas, Room (entidad, converters, DAO, base de datos y repositorio), `LoteViewModel` con Room, integración con Open Food Facts (Retrofit, `ProductoRepository`, `BuscarViewModel`), foto del producto con Coil |
+| Daniela | Diseño de las pantallas en [Figma](https://www.figma.com/design/DYzfKsD5h4yvQNF9VsrDUz/Aplicaciones-Moviles?node-id=0-1&t=ODkoicFLOLIprLvS-1), tema con los colores del Figma, ViewModel y Navigation iniciales, reglas de negocio y sus pruebas, `LoteViewModel` como fuente única de los lotes, NavHost, Registrar lote, alertas en Por vencer, aviso diario con WorkManager y notificaciones con su permiso, integración final de las ramas |
 
 Cada cambio se hizo en una rama propia y entró a `main` mediante un pull request revisado por el otro integrante.
 
@@ -237,6 +241,5 @@ Cada cambio se hizo en una rama propia y entró a `main` mediante un pull reques
 
 - **Búsqueda por nombre** (ampliación sugerida por la profesora).
 - **Escanear el código con la cámara**, en lugar de escribirlo.
-- **Foto del producto** con Coil: la URL ya se guarda, pero la tarjeta muestra la inicial del nombre.
 - **El aviso no llega a la hora exacta:** WorkManager puede retrasarlo unos minutos si el celular está ahorrando batería.
 - La app no es un sistema de inventario, ventas ni proveedores (ver los límites en la [propuesta](docs/propuesta.md)).

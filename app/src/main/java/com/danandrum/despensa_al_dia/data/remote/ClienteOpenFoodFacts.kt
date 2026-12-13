@@ -1,5 +1,7 @@
 package com.danandrum.despensa_al_dia.data.remote
 
+import android.content.Context
+import coil.ImageLoader
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -37,5 +39,21 @@ object ClienteOpenFoodFacts {
             .addConverterFactory(GsonConverterFactory.create()) // JSON -> RespuestaProducto
             .build()
             .create(OpenFoodFactsApi::class.java) // Retrofit escribe el código de la interface
+    }
+
+    // Coil descarga las fotos con el mismo cliente (mismo User-Agent), pero espera hasta 30 s:
+    // el servidor de imágenes de Open Food Facts a veces tarda más de 10.
+    private var fotos: ImageLoader? = null
+
+    fun cargadorDeFotos(context: Context): ImageLoader = synchronized(this) {
+        fotos ?: ImageLoader.Builder(context.applicationContext)
+            .okHttpClient(
+                cliente.newBuilder()
+                    .connectTimeout(30, TimeUnit.SECONDS)
+                    .readTimeout(30, TimeUnit.SECONDS)
+                    .build(),
+            )
+            .build()
+            .also { fotos = it }
     }
 }
